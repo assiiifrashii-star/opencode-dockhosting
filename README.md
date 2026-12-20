@@ -1,51 +1,37 @@
-# OpenCode Dashboard — Hostless (branch: `hostless`)
+# OpenCode Dashboard — DockHosting & Hostless
 
-این برنچ نسخه‌ی **Hostless** پروژه است (برنچ `main` نسخه‌ی DockHosting را نگه می‌دارد و دست نخورده باقی می‌ماند).
+این ریپو یک `Dockerfile` دارد که سرور وب اوپن‌کد (`opencode serve`) را روی ایمیج رسمی اجرا می‌کند؛ خروجی‌اش این است که **لینک دپلوی پلتفرم تبدیل به داشبورد وب OpenCode می‌شود**. فایل `hostless.yaml` کانفیگ Hostless را داخل ریپو نگه می‌دارد (روی DockHosting بی‌اثر است).
 
-Hostless یک PaaS شبیه DockHosting است که از گیت‌هاب دپلوی می‌گیرد، ولی قراردادش فرق دارد:
-- اپ باید روی `0.0.0.0:$PORT` گوش بدهد (پورت را Hostless ست می‌کند).
-- فایل‌سیستم read-only است، به‌جز `/root` و `/tmp` — به همین دلیل ورک‌اسپیس و دیتای اوپن‌کد زیر `/root` گذاشته شده‌اند.
-- پلن Free همیشه روشن است و نمی‌خوابد، ولی استخر منابعش محدود است: **0.3 vCPU / 512 MiB** برای همه‌ی پروژه‌ها. فایل `hostless.yaml` دقیقاً با همین اندازه تنظیم شده.
+تفاوت دو پلتفرم در قرارداد اجراست:
+- **Hostless:** اپ باید روی `0.0.0.0:$PORT` گوش بدهد، روت read-only است (به‌جز `/root` و `/tmp`)، پلن رایگانش نمی‌خوابد ولی استخر منابعش `0.3 vCPU / 512 MiB` است — `hostless.yaml` دقیقاً با همین اندازه تنظیم شده.
+- **DockHosting:** روی پورت `EXPOSE` مسیریابی می‌کند؛ پلن رایگانش بعد از ۱ ساعت بی‌کاری می‌خوابد.
 
-## قدم ۱ — ساخت حساب و اپ در Hostless
+## استقرار روی Hostless
 
-1. در [web.hostless.cloud](https://web.hostless.cloud) با گیت‌هاب ثبت‌نام کن (اکانت جدید از اول روی پلن Free شروع می‌شود).
-2. یه **Project** بساز (یا از پروژه‌ی پیش‌فرض استفاده کن).
-3. **Create resource → App** را بزن و یه اسم بده، مثلاً `opencode-dashboard`.
+1. در [web.hostless.cloud](https://web.hostless.cloud) با گیت‌هاب ثبت‌نام کن (اکانت جدید روی پلن Free شروع می‌شود).
+2. **Create resource → App** و یه اسم بده (مثلاً `opencode-dashboard`).
+3. گیت‌هاب را وصل کن، اپ Hostless را روی همین ریپو نصب کن و برنچ **`main`** را انتخاب کن.
+4. **Build System = Docker**. اگه Start Command خواست، این را بذار (در `hostless.yaml` هم هست):
 
-## قدم ۲ — اتصال ریپو
+   ```
+   opencode serve --hostname 0.0.0.0 --port $PORT
+   ```
 
-1. **GitHub** را انتخاب کن؛ اگه وصل نیست **Connect GitHub** را بزن.
-2. اپ Hostless روی گیت‌هاب را روی ریپوی خودت نصب کن: `assiiifrashii-star/opencode-dockhosting` (گزینه‌ی **Only select repositories**).
-3. برنچ را **`hostless`** انتخاب کن.
+5. در **Environment**: ‏`OPENCODE_PASSWORD` + کلید پرووایدرت (`ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY`). متغیر `PORT` وارد نکن.
+6. **Create App / Deploy** → صبر کن Healthy بشه → URL اپ را باز کن → لاگین: `opencode` + رمزت.
 
-## قدم ۳ — تنظیمات بیلد و اجرا
+## استقرار روی DockHosting
 
-- **Build System:** ‏`Docker`
-- **Start Command:** اگه فیلدش را خواست، این را بذار (در `hostless.yaml` هم هست و بعد از دپلوی اعمال می‌شود):
+1. در [app.dockhosting.dev](https://app.dockhosting.dev) پروژه از GitHub بساز، ریپو و برنچ `main` را انتخاب کن.
+2. در تب **Variables** بذار: `OPENCODE_PASSWORD` + کلید پرووایدرت + **`PORT=4096`**.
+3. در **Settings** پروژه: **Port = 4096**، **Start command** خالی، **Health check** خالی.
+4. **Deploy** → لینک `your-app.dockhosting.cloud` را باز کن → لاگین: `opencode` + رمزت.
 
-  ```
-  opencode serve --hostname 0.0.0.0 --port $PORT
-  ```
+## نکات مشترک
 
-## قدم ۴ — متغیرها
-
-در بخش **Environment** این‌ها را اضافه کن (⚠️ هرگز داخل گیت نذار):
-
-| متغیر | مقدار |
-|---|---|
-| `OPENCODE_PASSWORD` | رمز داشبورد |
-| `ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY` | کلید API پرووایدر مدل |
-
-متغیر `PORT` را وارد نکن — Hostless خودش ست می‌کند.
-
-## قدم ۵ — دپلوی و ورود
-
-1. **Create App / Deploy** را بزن و تا Healthy شدن صبر کن.
-2. آدرس اپ (URL که داشبورد نشان می‌دهد) را باز کن.
-3. ورود: یوزرنیم `opencode` و رمز همان `OPENCODE_PASSWORD`.
-
-از این به بعد هر push به برنچ `hostless` خودش اتوماتیک دیپلوی می‌شود. جلسات و فایل‌ها چون روی `/root` هستند با هر ری‌استارت پاک می‌شوند (مثل DockHosting)؛ برای ماندگاری، بعداً می‌توانی یه Disk به اپ وصل کنی.
+- رمز را **فقط** در Variables/Environment پلتفرم بذار، هرگز در گیت کامیت نکن.
+- جلسات و فایل‌ها ephemeral ـ‌اند و با ری‌استارت/دپلوی پاک می‌شوند؛ برای ماندگاری باید بعداً دیسک وصل کنی.
+- **امنیت:** این داشبورد دسترسی اجرای دستور می‌دهد و آدرسش عمومی است؛ رمز طولانی و قوی انتخاب کن.
 
 ## اجرای لوکال با docker (تست)
 
