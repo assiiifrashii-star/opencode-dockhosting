@@ -15,9 +15,12 @@ scaling:
   trigger: http_requests
   min_replicas: 1
   max_replicas: 1
-  min_cpu: 0.1
+  # Guarantee the full Free allocation from boot (min == max):
+  # starting at a lower min starves OpenCode during init and it
+  # gets OOM-killed / restart-loops before answering requests.
+  min_cpu: 0.3
   max_cpu: 0.3
-  min_memory: 256
+  min_memory: 512
   max_memory: 512
 
 # TCP check: the web UI is password-protected, an HTTP probe would get 401.
