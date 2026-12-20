@@ -6,6 +6,14 @@
 - **Hostless:** اپ باید روی `0.0.0.0:$PORT` گوش بدهد، روت read-only است (به‌جز `/root` و `/tmp`)، پلن رایگانش نمی‌خوابد ولی استخر منابعش `0.3 vCPU / 512 MiB` است — `hostless.yaml` دقیقاً با همین اندازه تنظیم شده.
 - **DockHosting:** روی پورت `EXPOSE` مسیریابی می‌کند؛ پلن رایگانش بعد از ۱ ساعت بی‌کاری می‌خوابد.
 
+## استقرار روی Chronlink
+
+1. در [chronlink.com](https://www.chronlink.com/signup) با گیت‌هاب ثبت‌نام کن (پلن Sandbox رایگان، بدون کارت: 0.5vCPU / 1GB RAM).
+2. ‏**Import from GitHub** (یا New App → Docker / Compose) → ریپوی `opencode-dockhosting` و برنچ `main` را انتخاب کن.
+3. **Container Port = ‏4096** بذار (مطابق `EXPOSE` داکرفایل) و Start Command را خالی بذار تا CMD داکرفایل اجرا شود.
+4. در تب **Environment**: ‏`OPENCODE_PASSWORD` + کلید پرووایدرت (`ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY`). متغیر `PORT` وارد نکن.
+5. **Deploy** → بعد از Healthy شدن، آدرس `*.chronlink.site` را باز کن → لاگین: `opencode` + رمزت.
+
 ## استقرار روی Railway
 
 1. در [railway.com](https://railway.com) با گیت‌هاب لاگین کن (اکانت جدید تریال ۳۰ روزه دارد: بدون کارت، بدون خواب، تا 1GB رم).
