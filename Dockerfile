@@ -11,6 +11,12 @@
 # DockHosting:
 # - Routes to EXPOSE / Settings → Port. Keep EXPOSE 4096 here and set
 #   Variables PORT=4096 + Settings → Port = 4096 (see README).
+#
+# EthioDeploy (docs.ethiodeploy.com/docs/deploys):
+# - Builder = Dockerfile (Settings → Build & Deploy), Start Command
+#   empty so CMD below runs. PORT env is 3000 there, so the app
+#   listens on 3000 regardless of EXPOSE. Free plan: 256MB, sleeps
+#   after 30 min idle, health check is GET / (2xx/3xx).
 FROM ghcr.io/anomalyco/opencode:2.6.6
 
 WORKDIR /root/workspace

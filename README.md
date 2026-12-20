@@ -20,6 +20,16 @@
 5. در **Environment**: ‏`OPENCODE_PASSWORD` + کلید پرووایدرت (`ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY`). متغیر `PORT` وارد نکن.
 6. **Create App / Deploy** → صبر کن Healthy بشه → URL اپ را باز کن → لاگین: `opencode` + رمزت.
 
+## استقرار روی EthioDeploy
+
+1. در [ethiodeploy.com](https://ethiodeploy.com) با گیت‌هاب ثبت‌نام کن (پلن رایگان بدون کارت است).
+2. اپ EthioDeploy را روی همین ریپو نصب کن و **New Project** بساز؛ ریپو و برنچ `main` را انتخاب کن.
+3. توی **Settings → Build & Deploy**: ‏**Builder = Dockerfile** را انتخاب کن و **Start Command را خالی بذار** (CMD داکرفایل اجرا می‌شود). فایل `hostless.yaml` روی EthioDeploy بی‌اثر است.
+4. در بخش **Environment variables**: ‏`OPENCODE_PASSWORD` + کلید پرووایدرت (`ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY`) را اضافه کن؛ برای رمز اگه گزینه‌ی **Runtime only** دارد فعالش کن. متغیر `PORT` وارد نکن (EthioDeploy خودش `PORT=3000` می‌دهد و داکرفایل ما همان را می‌خواند).
+5. **Deploy** → بعد از پاس‌شدن health check، سایت روی `<project>.ethiodeploy.app` بالا می‌آید → لاگین: `opencode` + رمزت.
+
+⚠️ پلن رایگان EthioDeploy فقط **256MB رم** دارد و بعد از ۳۰ دقیقه بی‌کاری می‌خوابد (اولین بازدید چند ثانیه طول می‌کشد). اگه اوپن‌کد با ارور OOM/crash بالا نیامد، محدودیت رم رایگان است نه کانفیگ.
+
 ## استقرار روی DockHosting
 
 1. در [app.dockhosting.dev](https://app.dockhosting.dev) پروژه از GitHub بساز، ریپو و برنچ `main` را انتخاب کن.
