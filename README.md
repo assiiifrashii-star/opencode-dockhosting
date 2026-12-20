@@ -6,7 +6,16 @@
 - **Hostless:** اپ باید روی `0.0.0.0:$PORT` گوش بدهد، روت read-only است (به‌جز `/root` و `/tmp`)، پلن رایگانش نمی‌خوابد ولی استخر منابعش `0.3 vCPU / 512 MiB` است — `hostless.yaml` دقیقاً با همین اندازه تنظیم شده.
 - **DockHosting:** روی پورت `EXPOSE` مسیریابی می‌کند؛ پلن رایگانش بعد از ۱ ساعت بی‌کاری می‌خوابد.
 
+## استقرار روی Railway
+
+1. در [railway.com](https://railway.com) با گیت‌هاب لاگین کن (اکانت جدید تریال ۳۰ روزه دارد: بدون کارت، بدون خواب، تا 1GB رم).
+2. **New Project → Deploy from GitHub repo** → ریپو و برنچ `main` را انتخاب کن. Railway داکرفایل روت ریپو را خودکار پیدا و بیلد می‌کند.
+3. در تب **Variables** بذار: `OPENCODE_PASSWORD` + کلید پرووایدرت (`ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY`). متغیر `PORT` را دست نزن (Railway خودش ست می‌کند و داکرفایل ما همان را می‌خواند).
+4. توی تنظیمات سرویس **Generate Domain** را بزن تا دامنه‌ی `*.up.railway.app` بگیری، صبر کن دیپلوی Healthy شود، بازش کن → لاگین: `opencode` + رمزت.
+
 ## استقرار روی Belmo
+
+⚠️ روی پلن رایگان Starter بیلد Dockerfile مجاز نیست (Pro می‌خواهد) — برای تست رایگان از این پلتفرم استفاده نکن.
 
 1. در [dashboard.belmo.io](https://dashboard.belmo.io/signup) با گیت‌هاب ثبت‌نام کن (پلن Starter رایگان، بدون کارت، همیشه روشن).
 2. اپ Belmo را روی همین ریپو نصب کن و یه **Service** از نوع HTTP/API بساز؛ ریپو و برنچ `main` را انتخاب کن.

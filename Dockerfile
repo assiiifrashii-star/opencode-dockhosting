@@ -28,15 +28,15 @@ EXPOSE 4096
 # liveness (belmo.io/deploy/docker). The web UI root answers 200
 # without auth (the login prompt is client-side), so wget works.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=6 \
-  CMD wget -q -O /dev/null http://127.0.0.1:4096/ || exit 1
+  CMD wget -q -O /dev/null http://127.0.0.1:${PORT:-4096}/ || exit 1
 
 # Clear the base image ENTRYPOINT ["opencode"] so platform start
 # commands (Hostless start_command / DockHosting CMD) run cleanly.
 ENTRYPOINT []
 
-# Listen on the EXPOSE port (4096) — Belmo and DockHosting both route
-# there. Hostless/EthioDeploy override via their Start Command ($PORT).
-CMD ["/bin/sh", "-c", "echo \"PORT=$PORT\"; exec opencode serve --hostname 0.0.0.0 --port 4096"]
+# Listen on $PORT (Railway/Hostless/EthioDeploy assign it; DockHosting/
+# Belmo route to EXPOSE 4096, which is also the fallback when PORT is unset).
+CMD ["/bin/sh", "-c", "echo \"PORT=$PORT\"; exec opencode serve --hostname 0.0.0.0 --port ${PORT:-4096}"]
 
 # Password: read from OPENCODE_PASSWORD env
 # (DockHosting → Variables / Hostless → Environment). Never commit secrets.
