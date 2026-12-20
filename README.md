@@ -1,73 +1,58 @@
-# OpenCode Dashboard on DockHosting
+# OpenCode Dashboard — Hostless (branch: `hostless`)
 
-این ریپو یک `Dockerfile` دارد که سرور وب اوپن‌کد (`opencode serve`) را روی ایمیج رسمی اجرا می‌کند؛ خروجی‌اش این است که **لینک دپلوی DockHosting تبدیل به داشبورد وب OpenCode می‌شود**.
+این برنچ نسخه‌ی **Hostless** پروژه است (برنچ `main` نسخه‌ی DockHosting را نگه می‌دارد و دست نخورده باقی می‌ماند).
 
-طراحی برای اولین دپلوی بدون خطا: بیلد فقط یک pull از ایمیج عمومی رسمی است (هیچ `apk add` یا نصب اضافه‌ای ندارد)، پورت روی **4096 ثابت** است و رمز از Variables خوانده می‌شود، نه از گیت.
+Hostless یک PaaS شبیه DockHosting است که از گیت‌هاب دپلوی می‌گیرد، ولی قراردادش فرق دارد:
+- اپ باید روی `0.0.0.0:$PORT` گوش بدهد (پورت را Hostless ست می‌کند).
+- فایل‌سیستم read-only است، به‌جز `/root` و `/tmp` — به همین دلیل ورک‌اسپیس و دیتای اوپن‌کد زیر `/root` گذاشته شده‌اند.
+- پلن Free همیشه روشن است و نمی‌خوابد، ولی استخر منابعش محدود است: **0.3 vCPU / 512 MiB** برای همه‌ی پروژه‌ها. فایل `hostless.yaml` دقیقاً با همین اندازه تنظیم شده.
 
-## قدم ۱ — ساخت ریپو در GitHub
+## قدم ۱ — ساخت حساب و اپ در Hostless
 
-1. برو به <https://github.com/new>
-2. نام ریپو: `opencode-dockhosting` (خصوصی یا عمومی فرقی ندارد)
-3. **تیک «Add a README» را نزن** — ریپو باید کاملاً خالی باشد.
-4. دکمه **Create repository** را بزن.
+1. در [web.hostless.cloud](https://web.hostless.cloud) با گیت‌هاب ثبت‌نام کن (اکانت جدید از اول روی پلن Free شروع می‌شود).
+2. یه **Project** بساز (یا از پروژه‌ی پیش‌فرض استفاده کن).
+3. **Create resource → App** را بزن و یه اسم بده، مثلاً `opencode-dashboard`.
 
-## قدم ۲ — آپلود فایل‌ها (push)
+## قدم ۲ — اتصال ریپو
 
-```bash
-git remote add origin https://github.com/YOUR_USERNAME/opencode-dockhosting.git
-git push -u origin main
-```
+1. **GitHub** را انتخاب کن؛ اگه وصل نیست **Connect GitHub** را بزن.
+2. اپ Hostless روی گیت‌هاب را روی ریپوی خودت نصب کن: `assiiifrashii-star/opencode-dockhosting` (گزینه‌ی **Only select repositories**).
+3. برنچ را **`hostless`** انتخاب کن.
 
-> اگر با خطای احراز هویت مواجه شدی، موقع push رمز نزن؛ GitHub ازت یک **Personal Access Token** می‌خواهد (Settings → Developer settings → Personal access tokens → Tokens (classic) با دسترسی `repo`).
+## قدم ۳ — تنظیمات بیلد و اجرا
 
-## قدم ۳ — اتصال به DockHosting
+- **Build System:** ‏`Docker`
+- **Start Command:** اگه فیلدش را خواست، این را بذار (در `hostless.yaml` هم هست و بعد از دپلوی اعمال می‌شود):
 
-1. در [app.dockhosting.dev](https://app.dockhosting.dev) پروژه جدید بساز: **Where's your code? → GitHub**، ریپوی بالا و برنچ `main` را انتخاب کن.
-2. آدرس دلخواهت را انتخاب کن، مثلاً `opencode-panel` → لینک نهایی می‌شود:
-   `https://opencode-panel.dockhosting.cloud`
-3. متغیرها را **قبل از اولین Deploy** وارد کن (در صفحه Setup یا تب **Variables** پروژه):
+  ```
+  opencode serve --hostname 0.0.0.0 --port $PORT
+  ```
 
-   | متغیر | مقدار |
-   |---|---|
-   | `OPENCODE_PASSWORD` | رمز داشبورد (⚠️ هرگز داخل گیت یا Dockerfile نذار) |
-   | `ANTHROPIC_API_KEY` (یا کلید پرووایدر دلخواه) | کلید API مدل |
+## قدم ۴ — متغیرها
 
-   ⚠️ متغیر `PORT` اضافه **نکن** — پورت سرور روی 4096 ثابت است.
-   اگر Variables را بعد از Deploy اضافه کردی، یک بار **Redeploy** بزن تا اعمال شود.
+در بخش **Environment** این‌ها را اضافه کن (⚠️ هرگز داخل گیت نذار):
 
-4. در **Settings** پروژه دقیقاً این‌ها را ست کن:
+| متغیر | مقدار |
+|---|---|
+| `OPENCODE_PASSWORD` | رمز داشبورد |
+| `ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY` | کلید API پرووایدر مدل |
 
-   - **Port:** `4096`
-   - **Start command:** خالی
-   - **Health check:** خالی
+متغیر `PORT` را وارد نکن — Hostless خودش ست می‌کند.
 
-5. **Deploy** را بزن و تا Live شدن صبر کن.
+## قدم ۵ — دپلوی و ورود
 
-## قدم ۴ — ورود به داشبورد
+1. **Create App / Deploy** را بزن و تا Healthy شدن صبر کن.
+2. آدرس اپ (URL که داشبورد نشان می‌دهد) را باز کن.
+3. ورود: یوزرنیم `opencode` و رمز همان `OPENCODE_PASSWORD`.
 
-لینک `https://opencode-panel.dockhosting.cloud` را در مرورگر باز کن:
+از این به بعد هر push به برنچ `hostless` خودش اتوماتیک دیپلوی می‌شود. جلسات و فایل‌ها چون روی `/root` هستند با هر ری‌استارت پاک می‌شوند (مثل DockHosting)؛ برای ماندگاری، بعداً می‌توانی یه Disk به اپ وصل کنی.
 
-- **Username:** `opencode`
-- **Password:** همان `OPENCODE_PASSWORD` که در Variables گذاشتی
-
-## اگر خطای 502 دیدی
-
-معمولاً یعنی پورت مسیریابی با پورت گوش‌دهی یکی نیست. چک کن: **Settings → Port = 4096** باشد، متغیر `PORT` دستی تعریف نکرده باشی، و در لاگ‌های دپلوی خطای `pull` یا `exit` نباشد.
-
-## نکات مهم
-
-- **پلن Free بعد از ۱ ساعت بی‌کاری می‌خوابد** و با بازدید بعدی چند ثانیه طول می‌کشد تا بیدار شود؛ برای استفاده دائمی پلن Hobby (۵ دلار) لازم است.
-- **فایل‌های داخل کانتینر با هر redeploy پاک می‌شوند.** جلسات در `~/.local/share/opencode` ذخیره می‌شوند؛ برای ماندگاری آن‌ها در پلن‌های پولی از Persistent Storage استفاده کن و مسیر `/root/.local/share/opencode` را به آن mount کن.
-- **امنیت:** این داشبورد دسترسی اجرای دستور داخل کانتینر می‌دهد و آدرسش عمومی است. رمز را طولانی و قوی انتخاب کن و هرگز در گیت کامیتش نکن. اگر `OPENCODE_PASSWORD` ست نشده باشد، سرور با یک رمز رندوم بالا می‌آید که در لاگ کانتینر چاپ می‌شود.
-- **آپدیت نسخه اوپن‌کد:** در Dockerfile خط `FROM ghcr.io/anomalyco/opencode:2.6.6` را به نسخه جدیدتر تغییر بده و push کن.
-
-## اجرای لوکال با docker (تست قبل از دپلوی)
+## اجرای لوکال با docker (تست)
 
 ```bash
 docker build -t opencode-dash .
 docker run -d --name opencode-dash -p 4096:4096 \
-  -e OPENCODE_PASSWORD="a-long-secret" \
-  -e ANTHROPIC_API_KEY \
+  -e PORT=4096 -e OPENCODE_PASSWORD="a-long-secret" \
   opencode-dash
 # http://localhost:4096  →  username: opencode
 ```
