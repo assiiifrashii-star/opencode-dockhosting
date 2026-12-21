@@ -27,7 +27,9 @@ EXPOSE 4096
 # Belmo routes traffic to the EXPOSE port and uses HEALTHCHECK for
 # liveness (belmo.io/deploy/docker). The web UI root answers 200
 # without auth (the login prompt is client-side), so wget works.
-# Chronlink: set Container Port accordingly in dashboard (4096).
+# Chronlink: Import from GitHub, set Container Port = 4096 in the
+# wizard (matches EXPOSE below). Env vars sync on next deploy/restart.
+# Persistent always-on containers with native WebSocket/SSE support.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=6 \
   CMD wget -q -O /dev/null http://127.0.0.1:${PORT:-4096}/ || exit 1
 

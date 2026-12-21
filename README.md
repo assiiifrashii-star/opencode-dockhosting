@@ -8,11 +8,13 @@
 
 ## استقرار روی Chronlink
 
-1. در [chronlink.com](https://www.chronlink.com/signup) با گیت‌هاب ثبت‌نام کن (پلن Sandbox رایگان، بدون کارت: 0.5vCPU / 1GB RAM).
-2. ‏**Import from GitHub** (یا New App → Docker / Compose) → ریپوی `opencode-dockhosting` و برنچ `main` را انتخاب کن.
-3. **Container Port = ‏4096** بذار (مطابق `EXPOSE` داکرفایل) و Start Command را خالی بذار تا CMD داکرفایل اجرا شود.
-4. در تب **Environment**: ‏`OPENCODE_PASSWORD` + کلید پرووایدرت (`ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY`). متغیر `PORT` وارد نکن.
+1. در [chronlink.com/signup](https://www.chronlink.com/signup) با **GitHub** ثبت‌نام کن (پلن Sandbox رایگان و بدون کارت: 0.5vCPU / 1GB RAM؛ ثبت‌نام با ایمیل کد ۶ رقمی می‌خواهد، با گیت‌هاب مستقیم وارد می‌شوی).
+2. از داشبورد **Import from GitHub** (یا ‏`+ New App → Docker / Compose`) → ریپوی `opencode-dockhosting` و برنچ `main` را انتخاب کن. داکرفایل روت ریپو خودکار پیدا می‌شود.
+3. **Container Port = ‏4096** بذار (مطابق `EXPOSE` داکرفایل) و Start Command اختیاری را خالی بذار تا CMD داکرفایل اجرا شود.
+4. در تب **Environment**: ‏`OPENCODE_PASSWORD` + کلید پرووایدرت (`ANTHROPIC_API_KEY` یا `OPENROUTER_API_KEY`). متغیر `PORT` وارد نکن. (طبق داکس، تغییر متغیرها روی دپلوی/ری‌استارت بعدی اعمال می‌شود — اگه بعد از دپلوی اضافه‌شان کردی یه بار **Deploy/Restart** بزن.)
 5. **Deploy** → بعد از Healthy شدن، آدرس `*.chronlink.site` را باز کن → لاگین: `opencode` + رمزت.
+
+کانتینرهای Chronlink persistent و always-on هستند و WebSocket/SSE را نیتیو پشتیبانی می‌کنند (برای ریل‌تایم داشبورد لازم است). هر push به `main` بیلد و کات‌اورِ healthchecked جدید می‌سازد و قبلی تا سالم‌شدن نسخه‌ی جدید سرو می‌دهد.
 
 ## استقرار روی Railway
 
