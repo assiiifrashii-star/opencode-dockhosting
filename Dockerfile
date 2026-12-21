@@ -31,10 +31,10 @@ EXPOSE 4096
 # wget-based directive can break compose-generated healthchecks.
 ENTRYPOINT ["opencode"]
 
-# Listen on the EXPOSE port 4096 — Chronlink (wizard port) and
-# DockHosting (Settings port) both route there. Hostless/EthioDeploy
-# override via their Start Command ($PORT) if ever used again.
-CMD ["serve", "--hostname", "0.0.0.0", "--port", "4096"]
+# Listen on $PORT when the platform provides it (Render/Railway/
+# Hostless/EthioDeploy assign it; Chronlink compose overrides CMD).
+# Fall back to EXPOSE 4096 (DockHosting-style routing).
+CMD ["/bin/sh", "-c", "echo \"PORT=$PORT\"; exec opencode serve --hostname 0.0.0.0 --port ${PORT:-4096}"]
 
 # Password: read from OPENCODE_PASSWORD env
 # (DockHosting → Variables / Hostless → Environment). Never commit secrets.
