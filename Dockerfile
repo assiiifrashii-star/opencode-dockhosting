@@ -24,22 +24,17 @@ COPY . /root/workspace
 
 EXPOSE 4096
 
-# Belmo routes traffic to the EXPOSE port and uses HEALTHCHECK for
-# liveness (belmo.io/deploy/docker). The web UI root answers 200
-# without auth (the login prompt is client-side), so wget works.
 # Chronlink: Import from GitHub, set Container Port = 4096 in the
-# wizard (matches EXPOSE below). Env vars sync on next deploy/restart.
+# wizard (matches EXPOSE above). Env vars sync on next deploy/restart.
 # Persistent always-on containers with native WebSocket/SSE support.
-HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=6 \
-  CMD wget -q -O /dev/null http://127.0.0.1:${PORT:-4096}/ || exit 1
+# No HEALTHCHECK here: platforms probe the port themselves, and a
+# wget-based directive can break compose-generated healthchecks.
+ENTRYPOINT ["opencode"]
 
-# Clear the base image ENTRYPOINT ["opencode"] so platform start
-# commands (Hostless start_command / DockHosting CMD) run cleanly.
-ENTRYPOINT []
-
-# Listen on $PORT (Railway/Hostless/EthioDeploy assign it; DockHosting/
-# Belmo route to EXPOSE 4096, which is also the fallback when PORT is unset).
-CMD ["/bin/sh", "-c", "echo \"PORT=$PORT\"; exec opencode serve --hostname 0.0.0.0 --port ${PORT:-4096}"]
+# Listen on the EXPOSE port 4096 — Chronlink (wizard port) and
+# DockHosting (Settings port) both route there. Hostless/EthioDeploy
+# override via their Start Command ($PORT) if ever used again.
+CMD ["serve", "--hostname", "0.0.0.0", "--port", "4096"]
 
 # Password: read from OPENCODE_PASSWORD env
 # (DockHosting → Variables / Hostless → Environment). Never commit secrets.
